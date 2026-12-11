@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiny ViT digit pad</title>
+<meta name="claude:search" content="A drawing pad for a tiny Vision Transformer chip that recognises handwritten digits. Draw a digit; the page cuts it into 16 patches, shows attention shading, class scores, a 7-segment display and the UART bytes, and can talk to the Tiny Tapeout chip over Web Serial.">
 <style>
 :root{--bg:#eef0ec;--card:#fafbf8;--ink:#1b2220;--mute:#5d6762;--line:#cfd5cd;--acc:#1f5fbf;--heat:31,95,191;--seg:#e2432a;--off:#2b2422;--panel:#161211;--grid:#e0e4dd}
 @media(prefers-color-scheme:dark){:root{--bg:#131715;--card:#1c221f;--ink:#e5eae6;--mute:#98a39d;--line:#36403a;--acc:#7fb0ff;--heat:127,176,255;--grid:#29312c}}
@@ -171,10 +172,10 @@ if (typeof document !== "undefined") {
   const got = d => { const ms = Math.round(performance.now() - t0); dp = !dp; show(d); $("chip").textContent = d; $("time").textContent = ms + " ms";
     log(`< '${d}'`); say(`Chip result: ${d}` + (expect === null ? "" : d === expect ? " (same as the model)." : ` (the model said ${expect}).`)); };
   $("conn").onclick = async () => {
-    if (!navigator.serial) return say("This browser has no Web Serial. Use Chrome or Edge on a computer.");
+    if (!navigator.serial) return say("Web Serial is not available here. Open pad/index.html from the project repository in Chrome or Edge on a computer.");
     board = $("link").value === "board";
     try { port = await navigator.serial.requestPort(); await port.open({ baudRate: board ? 115200 : +$("baud").value }); }
-    catch (e) { return say("Not connected: " + e.message); }
+    catch (e) { return say("Not connected: " + e.message + " (inside an embedded preview, open pad/index.html from the repository instead)."); }
     writer = port.writable.getWriter(); $("conn").disabled = true; $("conn").textContent = "Connected";
     const rd = port.readable.getReader(), dec = new TextDecoder(); let buf = "";
     (async () => {
