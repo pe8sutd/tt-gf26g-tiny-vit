@@ -49,7 +49,7 @@ reduction to 16 × 16 binary. Real handwriting on the pad may score lower.
 
 About 200 flip-flops in one GF180 tile.
 
-### UART protocol (8N1, clock / 174: 57,600 baud at 10 MHz)
+### UART protocol (8N1; ui[2] = 0: clock / 174, 57,600 baud at 10 MHz; ui[2] = 1: clock / 1042, 9,600 baud)
 
 Each byte's first bit on the line (bit 0) says what kind of byte it is:
 
@@ -69,6 +69,7 @@ character, `'0'` to `'9'`.
 | uio[0..3] | PMOD UART, Tiny Tapeout pinout, top row: CTS (in), TXD (out), RXD (in), RTS (out, high = busy computing) |
 | ui[0] | RX source: 0 = ui[3] (USB through the RP2040), 1 = uio[2] (PMOD) |
 | ui[1] | 1 = obey CTS on uio[0] (low = go) before sending the answer |
+| ui[2] | Baud rate: 0 = clock / 174 (57,600 at 10 MHz), 1 = clock / 1042 (9,600 at 10 MHz) |
 | uo[0..6], uo[7] | 7-segment display; shows `-` while an image comes in. The decimal point toggles on every result. |
 | uio[4..7] | The recognised digit in binary |
 
@@ -90,7 +91,7 @@ character, `'0'` to `'9'`.
    The board's 7-segment display shows the digit.
 
 **With a USB-UART adapter (3.3 V) on the uio PMOD:** set ui[0] = 1 (and ui[1] = 1 if the adapter uses
-CTS/RTS). On the page, choose **USB-UART adapter**, 57,600 baud at a 10 MHz clock.
+CTS/RTS). On the page, choose **USB-UART adapter** and 57,600 baud (ui[2] = 0) or 9,600 baud (ui[2] = 1) at a 10 MHz clock.
 
 **From a terminal:** `python3 pad/send_digit.py PORT [--adapter] [--test N]` sends a test digit with
 pyserial.

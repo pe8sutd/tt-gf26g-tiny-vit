@@ -34,7 +34,7 @@ and all-black and all-white patterns. Every answer matched.
 
 | Path | Pins | Speed |
 |---|---|---|
-| UART to USB (demo board RP2040) | ui[3] = RX, uo[4] = TX | clock / 174 (57,600 baud at 10 MHz) |
+| UART to USB (demo board RP2040) | ui[3] = RX, uo[4] = TX | ui[2] = 0: clock / 174 (57,600 baud at 10 MHz); ui[2] = 1: clock / 1042 (9,600 baud) |
 | UART PMOD with optional flow control | uio[0] CTS, uio[1] TXD, uio[2] RXD, uio[3] RTS; ui[0] = 1 selects it, ui[1] = 1 obeys CTS | same |
 | 7-segment | uo[7:0] | the digit, `-` while busy |
 | Digit | uio[7:4] | binary |

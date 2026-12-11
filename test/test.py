@@ -109,6 +109,28 @@ async def test_digits(dut):
     dut._log.info(f"{len(vecs)} images match the reference model; {right} agree with the MNIST label")
 
 
+@cocotb.test(skip=GL)
+async def test_slow_baud(dut):
+    """ui[2] = 1: 9600 baud (clock / 1042)."""
+    global BIT
+    await setup(dut)
+    dut.ui_in.value = 0b0000_1100               # RX idle high on ui[3], slow baud
+    await ClockCycles(dut.clk, 2)
+    uart = Uart(dut)
+    old, BIT = BIT, 1042
+    try:
+        v, label, expect = VECTORS[0]
+        img = image(v)
+        for cls in range(10):
+            for byte in encode_pass(img, cls):
+                await uart.send(byte)
+        ch = await uart.recv(timeout=40000)
+        assert ch == ord("0") + expect
+        dut._log.info(f"9600 baud answer '{chr(ch)}' (expected {expect})")
+    finally:
+        BIT = old
+
+
 @cocotb.test()
 async def test_pmod_uart(dut):
     """The same through the PMOD UART (uio[2] RX, uio[1] TX) with CTS flow control."""
