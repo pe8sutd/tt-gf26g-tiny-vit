@@ -85,7 +85,7 @@ module tt_um_pe8sutd_tiny_vit (
     // -------------------------------------------------------------- outputs
     // 7-segment: the digit, '-' while an image is coming in, decimal point
     // flips on every result.  uo[4] (segment E) is also the RP2040's UART RX:
-    // it carries TXD while the answer is sent (about 90 us, invisible).
+    // it carries TXD while the answer is sent (about 0.2 ms, invisible).
     wire [6:0] seg;
     seg7 u_seg7 (.digit(digit), .on(valid), .seg(seg));
     wire [6:0] disp = active ? 7'b1000000 : seg;

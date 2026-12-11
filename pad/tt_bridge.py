@@ -16,7 +16,7 @@ try:
     tt = DemoBoard.get()
     tt.shuttle.tt_um_pe8sutd_tiny_vit.enable()
     tt.mode = RPMode.ASIC_RP_CONTROL
-    tt.ui_in.value = 0x08            # ui[3] idle high; ui[0] = 0: RX on ui[3]; ui[2] = 0: clk / 174
+    tt.ui_in.value = 0x08            # ui[3] idle high; ui[0] = 0: RX on ui[3]; ui[1] = 0: no CTS
     tt.clock_project_PWM(10_000_000)
     tt.reset_project(True)
     time.sleep_ms(10)
