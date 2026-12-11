@@ -2,8 +2,8 @@
  * Copyright (c) 2026 pe8sutd
  * SPDX-License-Identifier: Apache-2.0
  *
- * Half-duplex 8N1 UART.  At a 10 MHz clock: 57600 baud (clk / 174), or
- * 9600 baud (clk / 1042) when `slow` is 1.  One baud counter and one bit counter
+ * Half-duplex 8N1 UART, baud rate = clock / 174 (57600 baud at 10 MHz,
+ * 115200 baud at 20 MHz).  One baud counter and one bit counter
  * are shared by the receiver and the transmitter; an incoming start bit wins.
  *
  * Every character sent starts with one idle (high) bit, so a receiver whose line
@@ -17,7 +17,6 @@
 module uart_rx_tx (
     input  wire       clk,
     input  wire       rst_n,
-    input  wire       slow,          // 0: 57600 baud, 1: 9600 baud (10 MHz clock)
     input  wire       rxd,
     output wire       txd,
     output wire       tx_busy,       // a character is being sent
@@ -29,28 +28,26 @@ module uart_rx_tx (
     input  wire [3:0] tx_digit
 );
     reg [1:0] sync;
-    reg [10:0] baud;
+    reg [7:0] baud;
     reg [3:0] cnt;                   // 15 = idle bit, 0 = start, 1..8 = data, 9 = stop
     reg       rx_on, tx_on;
 
     wire rx    = sync[1];
-    wire tick  = (baud == 11'd0);
-    wire [10:0] full = slow ? 11'd1041 : 11'd173;
-    wire [10:0] half = slow ? 11'd520 : 11'd86;
+    wire tick  = (baud == 8'd0);
     wire start = !rx_on && !rx;      // falling edge while not receiving
 
     always @(posedge clk) begin
         if (!rst_n) begin
             sync  <= 2'b11;
-            baud  <= 11'd0;
+            baud  <= 8'd0;
             cnt   <= 4'd0;
             rx_on <= 1'b0;
             tx_on <= 1'b0;
         end else begin
             sync <= {sync[0], rxd};
-            if (start)                     baud <= half;   // centre of the start bit
-            else if (tx_start || tick)     baud <= full;
-            else                           baud <= baud - 11'd1;
+            if (start)                     baud <= 8'd86;    // centre of the start bit
+            else if (tx_start || tick)     baud <= 8'd173;
+            else                           baud <= baud - 8'd1;
 
             if (start || tx_start) begin
                 rx_on <= start;
@@ -68,6 +65,7 @@ module uart_rx_tx (
     end
 
     wire [3:0] idx = cnt - 4'd1;
+    wire _unused = idx[3];
     assign rx_bit  = rx;
     assign rx_stb  = rx_on && tick && (cnt != 4'd0) && (cnt != 4'd9);
     assign rx_idx  = idx[2:0];
