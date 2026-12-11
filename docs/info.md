@@ -1,20 +1,17 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
-
 ## How it works
 
-Explain how your project works
+A tiny Vision Transformer recognises a handwritten digit (0-9) drawn on a web page on the PC.
+The page sends the drawing as a 16x16 binary image over a UART; the chip shows the answer on
+the 7-segment display and sends it back as an ASCII character.
+
+(Full description below is being written.)
 
 ## How to test
 
-Explain how to use your project
+Open the web page in Chrome or Edge, connect to the demo board's USB serial port at 57600 baud
+(10 MHz clock), draw a digit and press Recognise.
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+None for the demo board (USB UART through the RP2040). Optional: a 3.3 V USB-UART adapter on the
+uio PMOD (top row: CTS, TXD, RXD, RTS).
